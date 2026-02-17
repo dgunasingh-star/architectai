@@ -37,7 +37,7 @@ class Message(Base):
     conversation_id: Mapped[str] = mapped_column(String, ForeignKey("conversations.id", ondelete="CASCADE"), nullable=False)
     role: Mapped[str] = mapped_column(String, nullable=False)  # user/assistant/system/tool
     content: Mapped[str] = mapped_column(Text, nullable=False)
-    metadata: Mapped[str] = mapped_column(Text, nullable=True)  # JSON string
+    meta_data: Mapped[str] = mapped_column(Text, nullable=True)  # JSON string
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 
@@ -50,7 +50,7 @@ class Memory(Base):
     key: Mapped[str] = mapped_column(String, nullable=False)
     value: Mapped[str] = mapped_column(Text, nullable=False)
     source: Mapped[str] = mapped_column(String, nullable=True)  # conversation_id that created it
-    metadata: Mapped[str] = mapped_column(Text, nullable=True)  # JSON string
+    meta_data: Mapped[str] = mapped_column(Text, nullable=True)  # JSON string
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
@@ -67,7 +67,7 @@ class Document(Base):
     file_size: Mapped[int] = mapped_column(Integer, nullable=False)
     content_text: Mapped[str] = mapped_column(Text, nullable=True)  # extracted full text
     doc_type: Mapped[str] = mapped_column(String, nullable=True)  # rfp/security_review/market_report/contract/architecture/sow/vendor_response/general
-    metadata: Mapped[str] = mapped_column(Text, nullable=True)  # JSON string
+    meta_data: Mapped[str] = mapped_column(Text, nullable=True)  # JSON string
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 
@@ -120,10 +120,10 @@ async def init_db() -> None:
     """Initialize database tables."""
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-    print("✓ Database tables created successfully")
+    print("Database tables created successfully")
 
 
 async def close_db() -> None:
     """Close database connections."""
     await engine.dispose()
-    print("✓ Database connections closed")
+    print("Database connections closed")

@@ -20,25 +20,25 @@ async def lifespan(app: FastAPI):
     Handles startup and shutdown events.
     """
     # Startup
-    print("🚀 Starting ArchitectAI backend...")
+    print("Starting ArchitectAI backend...")
 
     # Ensure directories exist
     settings.ensure_directories()
-    print(f"✓ Upload directory: {settings.UPLOAD_DIR}")
-    print(f"✓ Output directory: {settings.OUTPUT_DIR}")
+    print(f"Upload directory: {settings.UPLOAD_DIR}")
+    print(f"Output directory: {settings.OUTPUT_DIR}")
 
     # Initialize database
     await init_db()
 
-    print(f"✓ Server starting on {settings.HOST}:{settings.PORT}")
-    print("✓ ArchitectAI backend ready!")
+    print(f"Server starting on {settings.HOST}:{settings.PORT}")
+    print("ArchitectAI backend ready!")
 
     yield
 
     # Shutdown
-    print("\n🛑 Shutting down ArchitectAI backend...")
+    print("\nShutting down ArchitectAI backend...")
     await close_db()
-    print("✓ Shutdown complete")
+    print("Shutdown complete")
 
 
 # Initialize FastAPI app

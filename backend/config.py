@@ -2,17 +2,22 @@
 Configuration management for ArchitectAI backend.
 Loads settings from environment variables with validation.
 """
+import os
 from typing import Optional
 from pathlib import Path
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import field_validator
+from dotenv import load_dotenv
+
+# Load .env file explicitly before initializing settings
+load_dotenv()
 
 
 class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
 
     # API Keys
-    ANTHROPIC_API_KEY: str
+    ANTHROPIC_API_KEY: str = ""
 
     # Model Configuration
     MODEL_DEFAULT: str = "claude-sonnet-4-5-20250929"
@@ -30,17 +35,23 @@ class Settings(BaseSettings):
     # CORS Configuration
     CORS_ORIGINS: list[str] = ["http://localhost:5173", "http://localhost:3000"]
 
-    class Config:
-        env_file = ".env"
-        env_file_encoding = "utf-8"
-        case_sensitive = True
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=True,
+        extra="ignore"
+    )
 
-    @field_validator("ANTHROPIC_API_KEY")
+    @field_validator("ANTHROPIC_API_KEY", mode="before")
     @classmethod
     def validate_api_key(cls, v: str) -> str:
         """Ensure API key is not empty."""
+        # Try to get from environment if not set
         if not v or v.strip() == "":
-            raise ValueError("ANTHROPIC_API_KEY must be set in .env file")
+            v = os.getenv("ANTHROPIC_API_KEY", "")
+        # Don't fail on startup - just warn
+        if not v or v.strip() == "":
+            print("WARNING: ANTHROPIC_API_KEY not set! Please set it in .env file or environment variables")
         return v
 
     def ensure_directories(self) -> None:
